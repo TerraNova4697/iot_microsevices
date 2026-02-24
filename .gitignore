@@ -1,0 +1,63 @@
+# ----------------------------
+# Docker & Docker Compose
+# ----------------------------
+
+# Docker temporary files
+*.log
+*.pid
+*.sock
+
+# Docker Compose override files
+docker-compose.override.yml
+docker-compose.override.*.yml
+
+# Docker volumes 
+volumes/
+
+# Docker build cache
+**/Dockerfile.build
+**/docker-compose-build.yml
+
+# Docker images 
+*.tar
+*.img
+
+# ----------------------------
+# OS generated files
+# ----------------------------
+.DS_Store
+Thumbs.db
+
+# ----------------------------
+# IDEs
+# ----------------------------
+.vscode/
+.idea/
+*.iml
+
+# ----------------------------
+# Python
+# ----------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+env/
+venv/
+.venv/
+
+# ----------------------------
+# Node.js 
+# ----------------------------
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# ----------------------------
+# Logs & temp
+# ----------------------------
+logs/
+tmp/
+*.tmp
+*.swp
+*.swo

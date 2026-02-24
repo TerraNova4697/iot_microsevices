@@ -1,0 +1,191 @@
+services:
+
+  # CORE SERVICES (always on)
+
+  poc-radio:
+    image: poc_radio:1.0.4
+    container_name: poc_radio
+    env_file:
+      - poc_radio/.env
+    volumes:
+      - poc-radio-logs:/logs/
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "30m"
+        max-file: "3"
+    command: >
+      sh -c "/py/bin/python main.py"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    networks:
+    - backend
+
+  vds:
+    image: vds:1.1.2
+    container_name: vds
+    env_file:
+      - vds/.env
+    volumes:
+      - vds-logs:/logs/
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - "8502:8000"
+    command: >
+      gunicorn main:app
+      -k uvicorn.workers.UvicornWorker
+      --bind 0.0.0.0:8000
+      --workers $(nproc)
+      --timeout 120
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "30m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    networks:
+    - backend
+
+  citypoint:
+    image: citypoint:1.1.1
+    container_name: citypoint
+    env_file:
+      - citypoint/.env
+    volumes:
+      - citypoint-logs:/logs/
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - "8503:8000"
+    command: >
+      gunicorn main:app
+      -k uvicorn.workers.UvicornWorker
+      --bind 0.0.0.0:8000
+      --workers $(nproc)
+      --timeout 120
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "30m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    networks:
+    - backend
+
+  wialon:
+    image: wialon:1.1.2
+    container_name: wialon
+    env_file:
+      - wialon/.env
+    volumes:
+      - wialon-logs:/logs/
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - "8501:8000"
+    command: >
+      gunicorn main:app
+      -k uvicorn.workers.UvicornWorker
+      --bind 0.0.0.0:8000
+      --workers $(nproc)
+      --timeout 120
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "30m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    networks:
+    - backend
+
+  # MONITORING PROFILE
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    profiles: ["monitoring"]
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "30m"
+        max-file: "3"
+    ports:
+      - "9093:9090"
+    volumes:
+      - ./infrastructure_monitoring/prometheus/prometheus.yaml:/etc/prometheus/prometheus.yml
+      - prometheusdata:/prometheus
+    networks:
+    - monitoring
+    - backend
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    profiles: ["monitoring"]
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "30m"
+        max-file: "3"
+    ports:
+      - "3031:3000"
+    env_file:
+      - infrastructure_monitoring/grafana/.env
+    volumes:
+      - ./infrastructure_monitoring/grafana/datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml
+      - grafanadata:/var/lib/grafana
+    depends_on:
+      prometheus:
+        condition: service_started
+    networks:
+    - monitoring
+
+networks:
+  backend:
+  monitoring:
+
+volumes:
+  poc-radio-logs:
+  transport-logs:
+  vds-logs:
+  citypoint-logs:
+  grafanadata:
+  prometheusdata:
