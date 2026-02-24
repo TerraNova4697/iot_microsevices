@@ -1,23 +1,23 @@
 # IoT Microservices Infrastructure (Docker Compose)
 
-Данный проект демонстрирует инфраструктуру для набора **независимых core-сервисов**, работающих в IoT-контексте и интегрирующихся с **ThingsBoard**.  
-Инфраструктура собрана с использованием **Docker Compose** и ориентирована на портфолио DevOps / Backend-разработчика.
+This project demonstrates infrastructure for a set of independent core services operating in an IoT context and integrating with ThingsBoard.
+The infrastructure is built using Docker Compose.
 
 ---
 
-## 🧱 Архитектура
+## 🧱 Architecture
 
-Проект состоит из нескольких **core-сервисов**, каждый из которых:
+The project consists of multiple core services, each of which:
 
-- работает **полностью независимо** от других сервисов
-- подключается напрямую к **ThingsBoard**
-- имеет собственные:
-  - конфигурации
-  - логи
-  - healthcheck
-- мониторится через **Prometheus**
+- operates **completely independently** from other services
+- connects directly to **ThingsBoard**
+- has its own:
+  - configuration
+  - logs
+  - health checks
+- is monitored via **Prometheus**
 
-Связи между core-сервисами отсутствуют — это осознанное архитектурное решение.
+There are no direct links between core services — this is an intentional architectural decision:
 Core Service → ThingsBoard
 ↓
 Prometheus → Grafana
@@ -28,18 +28,18 @@ Prometheus → Grafana
 
 | Сервис | Описание |
 | ------------- | ---------- |
-| `poc-radio` | PoC-сервис для работы с радиоданными |
-| `vds` | API-сервис для обработки данных |
-| `citypoint` | Сервис агрегации и бизнес-логики |
-| `wialon` | Интеграционный сервис |
+| `poc-radio` | PoC service for working with radiostations data |
+| `vds` | Service for fetching videoregistrators data |
+| `citypoint` | Service for fetching transport data from CityPoint |
+| `wialon` | Service for fetching transport data from Wialon (Gurtam) |
 
 ### Ключевые свойства core-сервисов
 
-- Stateless-подход
-- Логи пишутся в отдельные Docker volumes
-- Graceful shutdown (`stop_grace_period`)
-- L7 healthcheck через HTTP (`/health`)
-- Ограничения ресурсов (`cpu`, `memory`)
+- stateless design
+- logs stored in separate Docker volumes
+- graceful shutdown (`stop_grace_period`)
+- L7 health checks via HTTP (`/health`)
+- resource limits (`cpu`, `memory`)
 
 ---
 
@@ -47,38 +47,38 @@ Prometheus → Grafana
 
 ### Prometheus
 
-- Каждый core-сервис экспортирует метрики
-- Prometheus собирает метрики напрямую с сервисов
-- Scrape-конфигурация вынесена отдельно
+- each core service exports metrics
+- Prometheus collects metrics directly from services
+- scrape configuration is isolated
 
 ### Grafana
 
-- Используется для визуализации метрик
-- Datasource провиженится автоматически
-- Секреты вынесены в `.env` файл
+- used for metric visualization
+- datasource is provisioned automatically
+- secrets are stored in `.env` file
 
-Monitoring-стек запускается **отдельным профилем**.
+The monitoring stack runs under a **separate profile**.
 
 ---
 
 ## 🧩 Docker Compose Profiles
 
-Используется `profiles` для изоляции окружений:
+ `profiles` are used to isolate environments:
 
-| Profile | Назначение |
+| Profile | Purpose |
  | ------ | ----------- |
-| *(default)* | Только core-сервисы |
+| *(default)* | core services only |
 | `monitoring` | Prometheus + Grafana |
 
-### Примеры запуска
+### Examples
 
-#### Запуск core-сервисов
+#### Run core services
 
 ```bash
 docker compose up -d
 ```
 
-#### Запуск core-сервисов с мониторингом
+#### Run core services with monitoring
 
 ```bash
 docker compose --profile monitoring up -d
